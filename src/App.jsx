@@ -135,8 +135,8 @@ export default class App extends Component {
       };
     };
 
-    /* the logo wears the palette, or the wheel's colours when the wheel was used last */
-    const colours = (this.colours = (s.logo === 'wheel' ? wc : cols).map((c) => c.hex));
+    /* the logo wears the palette, moving on with every turn of the picture, or the wheel's colours when the wheel was used last */
+    const colours = (this.colours = (s.logo === 'wheel' ? wc : cols.map((_, i) => cols[(i + t) % cols.length])).map((c) => c.hex));
 
     return {
       colours,
@@ -282,7 +282,7 @@ export default class App extends Component {
               ' has taken over from ' +
               roles[0].jp +
               '.',
-        shake: set({ turn: s.turn + 1 }),
+        shake: set({ turn: s.turn + 1, logo: 'palette' }),
       },
       harmonies: [
         ...HARMONIES.map(([id, jp, en]) => ({

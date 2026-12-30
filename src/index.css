@@ -1,0 +1,31 @@
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: #0b0c0f;
+}
+a {
+  color: #0b0c0f;
+}
+a:hover {
+  color: #5a5e66;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 3px solid #0a84ff;
+  outline-offset: 3px;
+}
+button[role='tab']:focus-visible {
+  outline-offset: -5px;
+  outline-color: currentColor;
+}

@@ -1,6 +1,6 @@
 import Logo from './Logo.jsx';
 
-export default function Header({ count, ring }) {
+export default function Header({ colours, count }) {
   return (
     <header style={{ background: '#ffffff', position: 'sticky', top: '0', zIndex: '11' }}>
       <div
@@ -16,7 +16,7 @@ export default function Header({ count, ring }) {
           gap: '24px',
         }}
       >
-        <Logo ring={ring} ink="#26231F" ground="#ffffff" height="30px" />
+        <Logo colours={colours} ground="#ffffff" height="30px" />
         <span style={{ fontWeight: '500', fontSize: 'clamp(13px, 1.1vw, 15px)', textAlign: 'right', lineHeight: '1.3', textWrap: 'balance' }}>{count}</span>
       </div>
     </header>

@@ -1,5 +1,4 @@
-import { LOGO } from './logo.js';
-import { contrast } from './colour.js';
+import { LOGO, logoPaths } from './logo.js';
 import { bars } from './palette.js';
 
 export const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -9,7 +8,7 @@ export function fit(text, max, room, weight, font) {
   ruler.font = `${weight} 100px ${font}`;
   return Math.min(max, (room / Math.max(1, ruler.measureText(text).width)) * 100).toFixed(1);
 }
-export function svgOf(y, ring, jp, en, cols, css = '') {
+export function svgOf(y, jp, en, cols, css = '') {
   const W = 1600,
     H = 1000,
     b = bars(cols),
@@ -30,7 +29,7 @@ export function svgOf(y, ring, jp, en, cols, css = '') {
     title = `${jp}  ${en}`,
     k = 0.34,
     lw = LOGO.width * k;
-  const mark = `<g transform="translate(${(W - 28 - lw).toFixed(1)},1053) scale(${k})"><path fill="${ring}"${contrast(ring, '#ffffff') < 1.5 ? ' stroke="#26231F" stroke-width="4"' : ''} d="${LOGO.ring}"/><path fill="#26231F" d="${LOGO.word}"/></g>`;
+  const mark = `<g transform="translate(${(W - 28 - lw).toFixed(1)},1053) scale(${k})">${logoPaths(cols.map((c) => c.hex), '#ffffff')}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="1140" viewBox="0 0 ${W} 1140" ${f}>${css && `<style>${css}</style>`}<rect width="${W}" height="1140" fill="#ffffff"/>${g}<text x="28" y="1084" font-size="${fit(title, 40, 980, 900, font)}" font-weight="900" fill="#0b0c0f">${esc(title)}</text><text x="${(W - 28 - lw - 32).toFixed(1)}" y="1084" text-anchor="end" font-size="${fit(sys, 24, 300, 500, font)}" font-weight="500" fill="#5a5e66">${esc(sys)}</text>${mark}</svg>`;
 }
 export const dataUrl = (blob) =>
@@ -118,10 +117,10 @@ export const framed = () => {
     return true;
   }
 };
-export async function exportPalette(y, ring, kind, id, jp, en, cols) {
+export async function exportPalette(y, kind, id, jp, en, cols) {
   await document.fonts?.ready;
   const text = cols.map((c) => c.jp + c.sub + c.HEX).join('') + jp + en + y.word + y.name + ', ';
-  const svg = svgOf(y, ring, jp, en, cols, await fontCss(y, text)),
+  const svg = svgOf(y, jp, en, cols, await fontCss(y, text)),
     name = `warna-${y.name.toLowerCase()}-${id}.${kind}`;
   const blob = kind === 'svg' ? new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }) : await rasterise(svg);
   if (!framed()) {

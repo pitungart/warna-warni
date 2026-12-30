@@ -10,10 +10,10 @@ import Wheel from './components/Wheel.jsx';
 import Footer from './components/Footer.jsx';
 import { SYSTEMS } from './data/systems.js';
 import { SCENES, box } from './data/scenes.js';
-import { HARMONIES, contrast, dist, lum } from './lib/colour.js';
-import { HAIR, RING, bars, chip, follow, harmony, nearest, vivid } from './lib/palette.js';
+import { HARMONIES, dist, lum } from './lib/colour.js';
+import { HAIR, RING, bars, chip, follow, harmony, nearest } from './lib/palette.js';
 import { copyText, exportPalette } from './lib/export.js';
-import { MARK } from './lib/logo.js';
+import { iconSvg } from './lib/logo.js';
 
 export default class App extends Component {
   /* each tab remembers its own choices under its id */
@@ -21,18 +21,13 @@ export default class App extends Component {
   componentDidMount() {
     this.tint();
   }
-  /* the browser tab's icon wears the logo's colour too */
+  /* the browser tab's icon wears the palette too */
   tint() {
-    const ring = this.ring;
-    if (this.tinted === ring) return;
-    this.tinted = ring;
+    const key = this.colours.join();
+    if (this.tinted === key) return;
+    this.tinted = key;
     const link = document.querySelector('link[rel=icon]');
-    if (link)
-      link.href =
-        'data:image/svg+xml,' +
-        encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="${contrast(ring, '#26231F') < 1.5 ? '#F4F3EF' : '#26231F'}"/><g transform="translate(37.8,53) scale(1.5)"><path fill="${ring}" d="${MARK.ring}"/><path fill="${contrast(ring, '#26231F') < 1.5 ? '#26231F' : '#F4F3EF'}" d="${MARK.stem}"/></g></svg>`,
-        );
+    if (link) link.href = 'data:image/svg+xml,' + encodeURIComponent(iconSvg(this.colours));
   }
   componentDidUpdate(prev) {
     this.tint();
@@ -47,13 +42,13 @@ export default class App extends Component {
   values() {
     const st = this.state,
       y = SYSTEMS.find((q) => q.id === st.sys) ?? SYSTEMS.find((q) => q.name === this.props.system) ?? SYSTEMS[0];
-    const s = { family: 'all', picked: y.start, mood: y.pals[0].id, shuffled: null, led: null, turn: 0, base: y.base, logo: y.start, ...st[y.id] };
+    const s = { family: 'all', picked: y.start, mood: y.mood ?? y.pals[0].id, shuffled: null, led: null, turn: 0, base: y.base, logo: 'palette', ...st[y.id] };
     const setIn = (id, o) => this.setState((v) => ({ [id]: { ...v[id], ...o } }));
     const set = (o) => () => setIn(y.id, o);
     const depth = this.props.depth ?? 'detailed';
     const palOf = (q) => {
       const v = st[q.id];
-      return v.shuffled ?? (q.pals.find((p) => p.id === v.mood) ?? q.pals[0]).keys;
+      return v.shuffled ?? (q.pals.find((p) => p.id === (v.mood ?? q.mood)) ?? q.pals[0]).keys;
     };
     const mood = y.pals.find((p) => p.id === s.mood) ?? y.pals[0];
     const cur = s.led
@@ -122,7 +117,7 @@ export default class App extends Component {
     const send =
       (key, ...a) =>
       () =>
-        exportPalette(y, ring, ...a).then(
+        exportPalette(y, ...a).then(
           (o) => this.setState({ out: o && { ...o, key } }),
           () => this.setState({ out: { key, src: '', name: 'That did not work', svg: '', failed: true } }),
         );
@@ -140,10 +135,11 @@ export default class App extends Component {
       };
     };
 
-    const ring = (this.ring = y.by[s.logo].hex);
+    /* the logo wears the palette, or the wheel's colours when the wheel was used last */
+    const colours = (this.colours = (s.logo === 'wheel' ? wc : cols).map((c) => c.hex));
 
     return {
-      ring,
+      colours,
       count: `${SYSTEMS.length} colour systems, ${SYSTEMS.reduce((n, q) => n + q.colors.length, 0).toLocaleString('en')} colours`,
       palOut: shown(palKey),
       wheelOut: shown(wheelKey),
@@ -236,7 +232,7 @@ export default class App extends Component {
           sel,
           ring: sel ? RING : HAIR,
           cols: m.keys.map((k) => y.by[k]),
-          pick: set({ mood: m.id, shuffled: null, led: null, turn: 0, logo: vivid(y, m.keys) }),
+          pick: set({ mood: m.id, shuffled: null, led: null, turn: 0, logo: 'palette' }),
         };
       }),
       shuffle: () => {
@@ -251,10 +247,7 @@ export default class App extends Component {
         });
         const rest = (fn) => mix(y.colors.filter((c) => fn(c) && !f.includes(c)))[0];
         setIn(y.id, {
-          logo: vivid(
-            y,
-            f.map((c) => c.key),
-          ),
+          logo: 'palette',
           shuffled: [...f, rest((c) => c.l < 0.25 && c.ch < 0.3), rest((c) => c.l > 0.88 && c.ch < 0.2)].map((c) => c.key),
           led: null,
           turn: 0,
@@ -292,7 +285,15 @@ export default class App extends Component {
         shake: set({ turn: s.turn + 1 }),
       },
       harmonies: [
-        ...HARMONIES.map(([id, jp, en]) => ({ jp: jp[y.id] ?? '', en, ...chip(id === st.mode), pick: () => this.setState({ mode: id }) })),
+        ...HARMONIES.map(([id, jp, en]) => ({
+          jp: jp[y.id] ?? '',
+          en,
+          ...chip(id === st.mode),
+          pick: () => {
+            this.setState({ mode: id });
+            setIn(y.id, { logo: 'wheel' });
+          },
+        })),
         {
           jp: bw,
           en: st.neutrals ? 'White and black on' : 'White and black off',
@@ -319,7 +320,7 @@ export default class App extends Component {
             size: b ? '32px' : i ? '26px' : '18px',
             z: b ? 3 : i ? 2 : 1,
             ring: i ? '0 0 0 2px #ffffff, 0 0 0 4px #0b0c0f' : '0 0 0 1px rgba(11,12,15,0.18)',
-            pick: set({ base: c.key, logo: c.key }),
+            pick: set({ base: c.key, logo: 'wheel' }),
           };
         }),
         png: send(wheelKey, 'png', 'wheel-' + st.mode, base.jp, wTitle, wc),
@@ -344,7 +345,7 @@ export default class App extends Component {
           overflowX: 'clip',
         }}
       >
-        <Header count={v.count} ring={v.ring} />
+        <Header colours={v.colours} count={v.count} />
         <Tabs tabRow={v.tabRow} tabs={v.tabs} />
         <div role="tabpanel" aria-label={v.sys.name}>
           <Hero detailed={v.detailed} hero={v.hero} sys={v.sys} />
@@ -373,7 +374,7 @@ export default class App extends Component {
             <Scene s={v.s} sys={v.sys} /> <Wheel harmonies={v.harmonies} sys={v.sys} w={v.w} wheelOut={v.wheelOut} />
           </main>
         </div>
-        <Footer ring={v.ring} sys={v.sys} />
+        <Footer colours={v.colours} sys={v.sys} />
       </div>
     );
   }

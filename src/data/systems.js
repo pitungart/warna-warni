@@ -183,8 +183,9 @@ export const SYSTEMS = [
     colors: PACK.id,
     palettes: IDP,
     concepts: IDC,
-    start: 'biru telur asin',
-    base: 'laut Flores',
+    start: 'endek',
+    base: 'endek',
+    mood: 'endek',
     line: 'Warna, the colours of Indonesia',
     tag: 'A colour you could eat, wear or be stuck behind in traffic.',
     intro:

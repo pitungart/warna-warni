@@ -33,4 +33,4 @@ Setelan build sudah ada di `vercel.json`. Bisa juga lewat GitHub: impor repo di 
 - `src/components/`: bagian-bagian halaman
 - `brand/`: logo dalam SVG dan PNG
 
-Font dimuat dari Google Fonts. Logo tersusun dari jamo Hangeul, berasal dari Noto Sans KR Black (SIL Open Font License) yang dimodifikasi. Bulatannya mengikuti warna yang terakhir dipilih.
+Font dimuat dari Google Fonts. Logo tersusun dari jamo Hangeul, berasal dari Noto Sans KR Black (SIL Open Font License) yang dimodifikasi. Huruf-hurufnya memakai warna palet yang sedang dipilih.

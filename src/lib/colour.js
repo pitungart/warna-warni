@@ -13,6 +13,10 @@ export const lum = (h) => {
   const [r, g, b] = lin(h);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
+export const contrast = (a, b) => {
+  const [x, y] = [lum(a), lum(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
 export const lab = (h) => {
   const [r, g, b] = lin(h),
     f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116),

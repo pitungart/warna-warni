@@ -15,6 +15,9 @@ export const nearest = (c, list) =>
     [1e9, null],
   );
 
+/* the strongest colour of a palette speaks for it in the logo */
+export const vivid = (y, keys) => keys.reduce((a, k) => (y.by[k].ch > y.by[a].ch ? k : a));
+
 /* a library colour leads: the palette closest to it takes it in, in place of its nearest colour */
 export function follow(y, c) {
   const [, near, m] = y.pals
@@ -30,6 +33,7 @@ export function follow(y, c) {
     picked: c.key,
     base: c.key,
     led: c.key,
+    logo: c.key,
     mood: m.id,
     shuffled: [c.key, ...m.keys.filter((k) => k !== near.key && k !== c.key)],
     turn: 0,

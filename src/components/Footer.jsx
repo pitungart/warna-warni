@@ -1,6 +1,6 @@
 import Logo from './Logo.jsx';
 
-export default function Footer({ sys }) {
+export default function Footer({ ring, sys }) {
   return (
     <footer style={{ background: '#0b0c0f', color: '#ffffff' }}>
       <div
@@ -17,7 +17,7 @@ export default function Footer({ sys }) {
         }}
       >
         <div style={{ flex: '1 0 100%' }}>
-          <Logo ink="#F4EEE2" petal="#C77F55" height="clamp(52px, 7vw, 100px)" />
+          <Logo ring={ring} ink="#F4F3EF" ground="#0b0c0f" height="clamp(52px, 7vw, 100px)" />
         </div>
         <p
           style={{

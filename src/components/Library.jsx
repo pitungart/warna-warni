@@ -70,7 +70,7 @@ export default function Library({ families, kin, p, showNote, swatches, sys }) {
             </button>
           ))}
         </div>
-        <aside style={{ flex: '1 1 320px', position: 'sticky', top: '100px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <aside style={{ flex: '1 1 320px', position: 'sticky', top: '164px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div
             style={{ aspectRatio: '3 / 2', borderRadius: '10px', background: p.hex, boxShadow: 'inset 0 0 0 1px rgba(11,12,15,0.12)' }}
           />

@@ -8,7 +8,7 @@ export default function Tabs({ tabRow, tabs }) {
         overflowX: 'auto',
         scrollbarWidth: 'none',
         position: 'sticky',
-        top: '0',
+        top: '64px',
         zIndex: '10',
         background: '#ffffff',
         display: 'grid',

@@ -10,14 +10,32 @@ import Wheel from './components/Wheel.jsx';
 import Footer from './components/Footer.jsx';
 import { SYSTEMS } from './data/systems.js';
 import { SCENES, box } from './data/scenes.js';
-import { HARMONIES, dist, lum } from './lib/colour.js';
-import { HAIR, RING, bars, chip, follow, harmony, nearest } from './lib/palette.js';
+import { HARMONIES, contrast, dist, lum } from './lib/colour.js';
+import { HAIR, RING, bars, chip, follow, harmony, nearest, vivid } from './lib/palette.js';
 import { copyText, exportPalette } from './lib/export.js';
+import { MARK } from './lib/logo.js';
 
 export default class App extends Component {
   /* each tab remembers its own choices under its id */
   state = { sys: null, mode: 'triadic', neutrals: true, out: null, ...Object.fromEntries(SYSTEMS.map((q) => [q.id, {}])) };
+  componentDidMount() {
+    this.tint();
+  }
+  /* the browser tab's icon wears the logo's colour too */
+  tint() {
+    const ring = this.ring;
+    if (this.tinted === ring) return;
+    this.tinted = ring;
+    const link = document.querySelector('link[rel=icon]');
+    if (link)
+      link.href =
+        'data:image/svg+xml,' +
+        encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="${contrast(ring, '#26231F') < 1.5 ? '#F4F3EF' : '#26231F'}"/><g transform="translate(37.8,53) scale(1.5)"><path fill="${ring}" d="${MARK.ring}"/><path fill="${contrast(ring, '#26231F') < 1.5 ? '#26231F' : '#F4F3EF'}" d="${MARK.stem}"/></g></svg>`,
+        );
+  }
   componentDidUpdate(prev) {
+    this.tint();
     if (prev && prev.system !== this.props.system) this.setState({ sys: null });
     /* keep the chosen tab in view where the tab row scrolls sideways */
     if (this.row && this.shown !== this.state.sys) {
@@ -29,7 +47,7 @@ export default class App extends Component {
   values() {
     const st = this.state,
       y = SYSTEMS.find((q) => q.id === st.sys) ?? SYSTEMS.find((q) => q.name === this.props.system) ?? SYSTEMS[0];
-    const s = { family: 'all', picked: y.start, mood: y.pals[0].id, shuffled: null, led: null, turn: 0, base: y.base, ...st[y.id] };
+    const s = { family: 'all', picked: y.start, mood: y.pals[0].id, shuffled: null, led: null, turn: 0, base: y.base, logo: y.start, ...st[y.id] };
     const setIn = (id, o) => this.setState((v) => ({ [id]: { ...v[id], ...o } }));
     const set = (o) => () => setIn(y.id, o);
     const depth = this.props.depth ?? 'detailed';
@@ -104,7 +122,7 @@ export default class App extends Component {
     const send =
       (key, ...a) =>
       () =>
-        exportPalette(y, ...a).then(
+        exportPalette(y, ring, ...a).then(
           (o) => this.setState({ out: o && { ...o, key } }),
           () => this.setState({ out: { key, src: '', name: 'That did not work', svg: '', failed: true } }),
         );
@@ -122,7 +140,10 @@ export default class App extends Component {
       };
     };
 
+    const ring = (this.ring = y.by[s.logo].hex);
+
     return {
+      ring,
       count: `${SYSTEMS.length} colour systems, ${SYSTEMS.reduce((n, q) => n + q.colors.length, 0).toLocaleString('en')} colours`,
       palOut: shown(palKey),
       wheelOut: shown(wheelKey),
@@ -215,7 +236,7 @@ export default class App extends Component {
           sel,
           ring: sel ? RING : HAIR,
           cols: m.keys.map((k) => y.by[k]),
-          pick: set({ mood: m.id, shuffled: null, led: null, turn: 0 }),
+          pick: set({ mood: m.id, shuffled: null, led: null, turn: 0, logo: vivid(y, m.keys) }),
         };
       }),
       shuffle: () => {
@@ -230,6 +251,10 @@ export default class App extends Component {
         });
         const rest = (fn) => mix(y.colors.filter((c) => fn(c) && !f.includes(c)))[0];
         setIn(y.id, {
+          logo: vivid(
+            y,
+            f.map((c) => c.key),
+          ),
           shuffled: [...f, rest((c) => c.l < 0.25 && c.ch < 0.3), rest((c) => c.l > 0.88 && c.ch < 0.2)].map((c) => c.key),
           led: null,
           turn: 0,
@@ -294,7 +319,7 @@ export default class App extends Component {
             size: b ? '32px' : i ? '26px' : '18px',
             z: b ? 3 : i ? 2 : 1,
             ring: i ? '0 0 0 2px #ffffff, 0 0 0 4px #0b0c0f' : '0 0 0 1px rgba(11,12,15,0.18)',
-            pick: set({ base: c.key }),
+            pick: set({ base: c.key, logo: c.key }),
           };
         }),
         png: send(wheelKey, 'png', 'wheel-' + st.mode, base.jp, wTitle, wc),
@@ -319,7 +344,7 @@ export default class App extends Component {
           overflowX: 'clip',
         }}
       >
-        <Header count={v.count} />
+        <Header count={v.count} ring={v.ring} />
         <Tabs tabRow={v.tabRow} tabs={v.tabs} />
         <div role="tabpanel" aria-label={v.sys.name}>
           <Hero detailed={v.detailed} hero={v.hero} sys={v.sys} />
@@ -348,7 +373,7 @@ export default class App extends Component {
             <Scene s={v.s} sys={v.sys} /> <Wheel harmonies={v.harmonies} sys={v.sys} w={v.w} wheelOut={v.wheelOut} />
           </main>
         </div>
-        <Footer sys={v.sys} />
+        <Footer ring={v.ring} sys={v.sys} />
       </div>
     );
   }

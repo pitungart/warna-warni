@@ -11,6 +11,17 @@ a {
 a:hover {
   color: #5a5e66;
 }
+/* the logo follows every colour that is picked */
+.logo-ring {
+  transition:
+    fill 0.3s ease,
+    stroke-opacity 0.3s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-ring {
+    transition: none;
+  }
+}
 button {
   font: inherit;
   color: inherit;

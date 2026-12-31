@@ -1,6 +1,6 @@
 # warna
 
-Situs: https://warna-warni-six.vercel.app
+Situs: https://namawarna.vercel.app
 
 Sembilan sistem warna dari Indonesia sampai Meksiko: 1.872 warna, 270 palet, dan roda warna. React + Vite, tanpa server.
 

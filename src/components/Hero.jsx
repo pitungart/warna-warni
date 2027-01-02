@@ -1,6 +1,6 @@
 export default function Hero({ detailed, hero, sys }) {
   return (
-    <section style={{ background: hero.bg, color: hero.fg }}>
+    <section className="part-home hero" style={{ background: hero.bg, color: hero.fg }}>
       <div
         style={{
           maxWidth: '1440px',
@@ -50,7 +50,7 @@ export default function Hero({ detailed, hero, sys }) {
           </div>
         </div>
       </div>
-      <div style={{ display: 'flex', height: '72px' }}>
+      <div className="hero-strip" style={{ display: 'flex', height: '72px' }}>
         {hero.rest.map((r, i) => (
           <div key={i} style={{ flex: '1', background: r.hex }} />
         ))}

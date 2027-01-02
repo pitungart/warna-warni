@@ -2,12 +2,12 @@ import SavePanel from './SavePanel.jsx';
 
 export default function Palettes({ moods, pal, palOut, savePng, saveSvg, shuffle, sys }) {
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: '20px' }}>
+    <section className="part-palettes palettes" style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+      <div className="palette-head" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: '20px' }}>
         <h2 style={{ margin: '0', fontSize: 'clamp(32px, 4vw, 56px)', lineHeight: '1.05', letterSpacing: '-0.02em', fontWeight: '700' }}>
           Palettes <span style={{ fontFamily: 'var(--jp)', fontWeight: '900', letterSpacing: '0' }}>{sys.palettes}</span>
         </h2>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        <div className="palette-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
           <button
             onClick={shuffle}
             style={{
@@ -36,7 +36,7 @@ export default function Palettes({ moods, pal, palOut, savePng, saveSvg, shuffle
         </div>
       </div>
       {palOut && <SavePanel out={palOut} />}
-      <div style={{ fontSize: '22px', fontWeight: '700' }}>
+      <div className="palette-name" style={{ fontSize: '22px', fontWeight: '700' }}>
         <span style={{ fontFamily: 'var(--jp)', fontWeight: '900' }}>{pal.jp}</span> {pal.en}
       </div>
       <div

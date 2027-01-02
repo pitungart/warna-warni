@@ -2,11 +2,11 @@ import SavePanel from './SavePanel.jsx';
 
 export default function Wheel({ harmonies, sys, w, wheelOut }) {
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+    <section className="part-wheel wheel" style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
       <h2 style={{ margin: '0', fontSize: 'clamp(32px, 4vw, 56px)', lineHeight: '1.05', letterSpacing: '-0.02em', fontWeight: '700' }}>
         Colour wheel <span style={{ fontFamily: 'var(--jp)', fontWeight: '900', letterSpacing: '0' }}>{sys.wheel}</span>
       </h2>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+      <div className="chips" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
         {harmonies.map((h, i) => (
           <button
             key={i}
@@ -58,6 +58,7 @@ export default function Wheel({ harmonies, sys, w, wheelOut }) {
               onClick={d.pick}
               aria-pressed={d.base}
               aria-label={d.label}
+              className="dot"
               style={{
                 position: 'absolute',
                 left: d.x,

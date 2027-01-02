@@ -2,7 +2,7 @@ import Logo from './Logo.jsx';
 
 export default function Footer({ colours, sys }) {
   return (
-    <footer style={{ background: '#0b0c0f', color: '#ffffff' }}>
+    <footer className="part-home" style={{ background: '#0b0c0f', color: '#ffffff' }}>
       <div
         style={{
           maxWidth: '1440px',

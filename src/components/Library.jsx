@@ -1,10 +1,10 @@
 export default function Library({ families, kin, p, showNote, swatches, sys }) {
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+    <section className="part-library" style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
       <h2 style={{ margin: '0', fontSize: 'clamp(32px, 4vw, 56px)', lineHeight: '1.05', letterSpacing: '-0.02em', fontWeight: '700' }}>
         The library <span style={{ fontFamily: 'var(--jp)', fontWeight: '900', letterSpacing: '0' }}>{sys.library}</span>
       </h2>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+      <div className="chips" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
         {families.map((f, i) => (
           <button
             key={i}
@@ -71,7 +71,7 @@ export default function Library({ families, kin, p, showNote, swatches, sys }) {
             </button>
           ))}
         </div>
-        <aside className="detail" style={{ flex: '1 1 320px', position: 'sticky', top: '164px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <aside className="detail" style={{ '--pick': p.hex, '--on': p.fg, flex: '1 1 320px', position: 'sticky', top: '164px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div className="detail-head" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div
             className="detail-chip"
@@ -97,7 +97,6 @@ export default function Library({ families, kin, p, showNote, swatches, sys }) {
           </div>
           </div>
           <div className="detail-more" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {showNote && <p className="phone-only" style={{ margin: '0' }}>{p.note}</p>}
           <div style={{ fontSize: '15px', color: '#5a5e66' }}>{p.origin}</div>
           {p.oldHex && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '6px' }}>

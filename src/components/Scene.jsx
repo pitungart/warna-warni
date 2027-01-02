@@ -1,6 +1,6 @@
 export default function Scene({ s, sys }) {
   return (
-    <section style={{ display: 'flex', flexWrap: 'wrap', gap: '40px 64px', alignItems: 'center' }}>
+    <section className="part-palettes scene" style={{ display: 'flex', flexWrap: 'wrap', gap: '40px 64px', alignItems: 'center' }}>
       <div
         style={{
           flex: '3 1 520px',

@@ -7,6 +7,7 @@ import Library from './components/Library.jsx';
 import Palettes from './components/Palettes.jsx';
 import Scene from './components/Scene.jsx';
 import Wheel from './components/Wheel.jsx';
+import Nav from './components/Nav.jsx';
 import Footer from './components/Footer.jsx';
 import { SYSTEMS } from './data/systems.js';
 import { SCENES, box } from './data/scenes.js';
@@ -17,7 +18,7 @@ import { iconSvg } from './lib/logo.js';
 
 export default class App extends Component {
   /* each tab remembers its own choices under its id */
-  state = { sys: null, mode: 'triadic', neutrals: true, out: null, ...Object.fromEntries(SYSTEMS.map((q) => [q.id, {}])) };
+  state = { sys: null, view: 'home', mode: 'triadic', neutrals: true, out: null, ...Object.fromEntries(SYSTEMS.map((q) => [q.id, {}])) };
   componentDidMount() {
     this.tint();
   }
@@ -39,6 +40,11 @@ export default class App extends Component {
       if (t) this.row.scrollLeft = t.offsetLeft - (this.row.clientWidth - t.offsetWidth) / 2;
     }
   }
+  /* phones show one part at a time, always from its top */
+  go = (view) => {
+    this.setState({ view });
+    window.scrollTo(0, 0);
+  };
   values() {
     const st = this.state,
       y = SYSTEMS.find((q) => q.id === st.sys) ?? SYSTEMS.find((q) => q.name === this.props.system) ?? SYSTEMS[0];
@@ -333,6 +339,7 @@ export default class App extends Component {
     const v = this.values();
     return (
       <div
+        className={'app view-' + this.state.view}
         style={{
           '--jp': v.jpFont,
           background: '#ffffff',
@@ -375,6 +382,7 @@ export default class App extends Component {
           </main>
         </div>
         <Footer colours={v.colours} sys={v.sys} />
+        <Nav view={this.state.view} go={this.go} />
       </div>
     );
   }

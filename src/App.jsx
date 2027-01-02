@@ -7,20 +7,34 @@ import Library from './components/Library.jsx';
 import Palettes from './components/Palettes.jsx';
 import Scene from './components/Scene.jsx';
 import Wheel from './components/Wheel.jsx';
-import Nav from './components/Nav.jsx';
 import Footer from './components/Footer.jsx';
+import Phone from './components/Phone.jsx';
 import { SYSTEMS } from './data/systems.js';
-import { SCENES, box } from './data/scenes.js';
-import { HARMONIES, dist, lum } from './lib/colour.js';
+import { paint, rolesOf } from './lib/scene.js';
+import { HARMONIES, dist } from './lib/colour.js';
 import { HAIR, RING, bars, chip, follow, harmony, nearest } from './lib/palette.js';
 import { copyText, exportPalette } from './lib/export.js';
 import { iconSvg } from './lib/logo.js';
 
+const PHONE = window.matchMedia('(max-width: 640px)');
+
 export default class App extends Component {
   /* each tab remembers its own choices under its id */
-  state = { sys: null, view: 'home', mode: 'triadic', neutrals: true, out: null, ...Object.fromEntries(SYSTEMS.map((q) => [q.id, {}])) };
+  state = {
+    sys: null,
+    phone: PHONE.matches,
+    mode: 'triadic',
+    neutrals: true,
+    out: null,
+    ...Object.fromEntries(SYSTEMS.map((q) => [q.id, {}])),
+  };
+  fit = () => this.setState({ phone: PHONE.matches });
   componentDidMount() {
     this.tint();
+    PHONE.addEventListener('change', this.fit);
+  }
+  componentWillUnmount() {
+    PHONE.removeEventListener('change', this.fit);
   }
   /* the browser tab's icon wears the palette too */
   tint() {
@@ -40,15 +54,20 @@ export default class App extends Component {
       if (t) this.row.scrollLeft = t.offsetLeft - (this.row.clientWidth - t.offsetWidth) / 2;
     }
   }
-  /* phones show one part at a time, always from its top */
-  go = (view) => {
-    this.setState({ view });
-    window.scrollTo(0, 0);
-  };
   values() {
     const st = this.state,
       y = SYSTEMS.find((q) => q.id === st.sys) ?? SYSTEMS.find((q) => q.name === this.props.system) ?? SYSTEMS[0];
-    const s = { family: 'all', picked: y.start, mood: y.mood ?? y.pals[0].id, shuffled: null, led: null, turn: 0, base: y.base, logo: 'palette', ...st[y.id] };
+    const s = {
+      family: 'all',
+      picked: y.start,
+      mood: y.mood ?? y.pals[0].id,
+      shuffled: null,
+      led: null,
+      turn: 0,
+      base: y.base,
+      logo: 'palette',
+      ...st[y.id],
+    };
     const setIn = (id, o) => this.setState((v) => ({ [id]: { ...v[id], ...o } }));
     const set = (o) => () => setIn(y.id, o);
     const depth = this.props.depth ?? 'detailed';
@@ -80,28 +99,9 @@ export default class App extends Component {
     const cols = cur.keys.map((k) => y.by[k]),
       p = y.by[s.picked];
 
-    const order = [...cols].sort((a, b) => lum(b.hex) - lum(a.hex));
     const t = s.turn % cols.length;
-    const roles =
-      y.id === 'cn'
-        ? (() => {
-            const r = order.slice(1),
-              sun = r.reduce((a, c) => (c.ch > a.ch ? c : a));
-            return [order[0], sun, ...r.filter((c) => c !== sun)];
-          })()
-        : y.id === 'jp'
-          ? (() => {
-              const m = order.slice(1, -1),
-                sun = m.reduce((a, c) => (c.ch > a.ch ? c : a)),
-                o = m.filter((c) => c !== sun),
-                gap = (c) =>
-                  Math.hypot(...[1, 3, 5].map((i) => parseInt(c.hex.slice(i, i + 2), 16) - parseInt(sun.hex.slice(i, i + 2), 16)));
-              if (gap(o[0]) < 110 && gap(o[1]) > gap(o[0])) o.reverse();
-              return [o[0], sun, order[4], o[1], order[0]];
-            })()
-          : order;
-    const turned = roles.map((_, i) => roles[(i + t) % roles.length]);
-    const sc = (y.scene ??= SCENES[y.id]());
+    const roles = rolesOf(y, cols),
+      turned = roles.map((_, i) => roles[(i + t) % roles.length]);
 
     const base = y.by[s.base],
       hm = HARMONIES.find((h) => h[0] === st.mode),
@@ -199,6 +199,22 @@ export default class App extends Component {
           key: (e) => move(e, i),
         };
       }),
+      /* every country as a blade of the phone's fan, in the palette it was left in */
+      fan: () =>
+        SYSTEMS.map((q) => {
+          const cols = palOf(q).map((k) => q.by[k]);
+          return {
+            id: q.id,
+            word: q.word,
+            name: q.name,
+            lang: q.lang,
+            font: q.font,
+            cols,
+            sel: q === y,
+            art: () => paint(q, rolesOf(q, cols)),
+            pick: () => this.setState({ sys: q.id }),
+          };
+        }),
       hero: { bg: cols[0].hex, fg: cols[0].fg, name: cols[0].jp, en: cols[0].en, rest: cols.slice(1) },
       concepts: y.concepts.map((c) => ({ ...c, old: c.old ?? '', text: depth === 'minimal' ? c.short : c.long })),
       families: [['all', y.all, 'All'], ...y.fam].map(([id, jp, en]) => ({
@@ -262,21 +278,7 @@ export default class App extends Component {
       savePng: send(palKey, 'png', cur.id, cur.jp, cur.en, cols),
       saveSvg: send(palKey, 'svg', cur.id, cur.jp, cur.en, cols),
       s: {
-        d0: box(0, 0, 800, 600),
-        f0: turned[0].hex,
-        ...Object.fromEntries(
-          sc.d.flatMap((d, i) => {
-            /* draw the ground role first */ const k = y.id === 'kr' || y.id === 'cn' || y.id === 'jp' ? i : 4 - i;
-            return [
-              ['d' + (i + 1), sc.d[k]],
-              ['f' + (i + 1), turned[k].hex],
-            ];
-          }),
-        ),
-        seam: sc.seam,
-        seamColor: y.id === 'af' || y.id === 'jp' ? turned[4].hex : turned[0].hex,
-        seamWidth: sc.w,
-        seamDash: sc.dash,
+        ...paint(y, turned),
         caption:
           t === 0
             ? y.cap
@@ -337,9 +339,9 @@ export default class App extends Component {
 
   render() {
     const v = this.values();
+    if (this.state.phone) return <Phone v={v} />;
     return (
       <div
-        className={'app view-' + this.state.view}
         style={{
           '--jp': v.jpFont,
           background: '#ffffff',
@@ -382,7 +384,6 @@ export default class App extends Component {
           </main>
         </div>
         <Footer colours={v.colours} sys={v.sys} />
-        <Nav view={this.state.view} go={this.go} />
       </div>
     );
   }

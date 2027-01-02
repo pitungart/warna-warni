@@ -2,7 +2,7 @@ import Logo from './Logo.jsx';
 
 export default function Header({ colours, count }) {
   return (
-    <header className="site-header" style={{ background: '#ffffff', position: 'sticky', top: '0', zIndex: '11' }}>
+    <header style={{ background: '#ffffff', position: 'sticky', top: '0', zIndex: '11' }}>
       <div
         style={{
           maxWidth: '1440px',

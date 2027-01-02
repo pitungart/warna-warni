@@ -1,10 +1,10 @@
 export default function Library({ families, kin, p, showNote, swatches, sys }) {
   return (
-    <section className="part-library" style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+    <section style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
       <h2 style={{ margin: '0', fontSize: 'clamp(32px, 4vw, 56px)', lineHeight: '1.05', letterSpacing: '-0.02em', fontWeight: '700' }}>
         The library <span style={{ fontFamily: 'var(--jp)', fontWeight: '900', letterSpacing: '0' }}>{sys.library}</span>
       </h2>
-      <div className="chips" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
         {families.map((f, i) => (
           <button
             key={i}
@@ -24,9 +24,8 @@ export default function Library({ families, kin, p, showNote, swatches, sys }) {
           </button>
         ))}
       </div>
-      <div className="library" style={{ display: 'flex', flexWrap: 'wrap', gap: '40px', alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '40px', alignItems: 'flex-start' }}>
         <div
-          className="library-grid"
           style={{
             flex: '999 1 560px',
             minWidth: '0',
@@ -71,13 +70,10 @@ export default function Library({ families, kin, p, showNote, swatches, sys }) {
             </button>
           ))}
         </div>
-        <aside className="detail" style={{ '--pick': p.hex, '--on': p.fg, flex: '1 1 320px', position: 'sticky', top: '164px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div className="detail-head" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <aside style={{ flex: '1 1 320px', position: 'sticky', top: '164px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div
-            className="detail-chip"
             style={{ aspectRatio: '3 / 2', borderRadius: '10px', background: p.hex, boxShadow: 'inset 0 0 0 1px rgba(11,12,15,0.12)' }}
           />
-          <div className="detail-text" style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: '0' }}>
           <h3
             style={{
               margin: '6px 0 0',
@@ -94,9 +90,6 @@ export default function Library({ families, kin, p, showNote, swatches, sys }) {
           <div style={{ fontWeight: '700', fontSize: '19px' }}>{p.line}</div>
           {showNote && <p style={{ margin: '0' }}>{p.note}</p>}
           <div style={{ fontVariantNumeric: 'tabular-nums', userSelect: 'all', fontWeight: '500' }}>{p.HEX}</div>
-          </div>
-          </div>
-          <div className="detail-more" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ fontSize: '15px', color: '#5a5e66' }}>{p.origin}</div>
           {p.oldHex && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '6px' }}>
@@ -138,7 +131,6 @@ export default function Library({ families, kin, p, showNote, swatches, sys }) {
                 </span>
               </button>
             ))}
-          </div>
           </div>
         </aside>
       </div>

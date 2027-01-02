@@ -1,4 +1,4 @@
-/* The cloth on every country's blade of the phone fan, in a 200 by 240 field.
+/* The cloth on every country's blade of the phone fan, and under every palette, in a field of W by H.
    Three countries already have their cloth as a picture (batik, kente, sarape); these are the other six.
    Each returns marks back to front: [ink, path, stroke width, transform]. Inks: g ground, l lead, a b c the rest. */
 const box = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
@@ -9,20 +9,20 @@ const ring = (x, y, n, R, r, off = 0) =>
     return dot(x + R * Math.cos(a), y + R * Math.sin(a), r);
   }).join('');
 /* offset rows, like bricks */
-const rows = (w, h, draw) => {
-  for (let r = -1; r * h < 260; r++) for (let c = -1; c * w < 240; c++) draw(c * w + (r % 2 ? w / 2 : 0), r * h, r, c);
+const rows = (W, H, w, h, draw) => {
+  for (let r = -1; r * h < H + 20; r++) for (let c = -1; c * w < W + 40; c++) draw(c * w + (r % 2 ? w / 2 : 0), r * h, r, c);
 };
 
 export const CLOTHS = {
   /* asanoha, the hemp leaf stitched on sashiko and printed on kimono */
-  jp: () => {
+  jp: (W, H) => {
     const s = 50,
       h = s * 0.866;
     const at = (x, y, r, a) => [x + r * Math.cos((a * Math.PI) / 180), y + r * Math.sin((a * Math.PI) / 180)].map((v) => v.toFixed(1)),
       hex = ['', '', ''];
     let line = '';
-    for (let r = -1; r < 7; r++)
-      for (let c = -2; c < 6; c++) {
+    for (let r = -1; r * h < H + s; r++)
+      for (let c = -2; c * s < W + 2 * s; c++) {
         const x = c * s + (r % 2 ? s / 2 : 0),
           y = r * h,
           /* the leaves dyed in three colours, no two alike side by side */
@@ -41,9 +41,9 @@ export const CLOTHS = {
     ];
   },
   /* yunjin, the cloud brocade of Nanjing */
-  cn: () => {
-    const out = [['g', box(0, 0, 200, 240)]];
-    rows(100, 50, (x, y, r, c) => {
+  cn: (W, H) => {
+    const out = [['g', box(0, 0, W, H)]];
+    rows(W, H, 100, 50, (x, y, r, c) => {
       const ink = ['a', 'l', 'b'][(((r + c) % 3) + 3) % 3],
         at = `translate(${x + 50} ${y + 25})`;
       out.push([
@@ -57,12 +57,12 @@ export const CLOTHS = {
     return out;
   },
   /* bandhani, tied in knots before the dye */
-  in: () => {
+  in: (W, H) => {
     let big = '',
       small = '',
       eye = '',
       net = '';
-    rows(66, 40, (x, y) => {
+    rows(W, H, 66, 40, (x, y) => {
       eye += dot(x + 33, y + 20, 5);
       big += ring(x + 33, y + 20, 10, 12, 2.3);
       small += ring(x + 33, y + 20, 16, 20, 2, 0.5);
@@ -70,7 +70,7 @@ export const CLOTHS = {
         net += dot(x + i * 5.2, y + 20 - 40 + (i * 40) / 7 + 3, 1.3) + dot(x + 66 - i * 5.2, y + 20 - 40 + (i * 40) / 7 + 3, 1.3);
     });
     return [
-      ['g', box(0, 0, 200, 240)],
+      ['g', box(0, 0, W, H)],
       ['b', net],
       ['a', small],
       ['l', big],
@@ -78,13 +78,13 @@ export const CLOTHS = {
     ];
   },
   /* saekdong, the striped sleeves of a hanbok, with plum blossom pressed on in gold leaf */
-  kr: () => {
+  kr: (W, H) => {
     const out = [];
     let x = -19,
       bloom = '',
       heart = '',
       leaf = '';
-    for (let turn = 0; turn < 2; turn++)
+    while (x < W)
       [
         ['l', 38],
         ['a', 5],
@@ -97,9 +97,9 @@ export const CLOTHS = {
         ['b', 12],
         ['a', 5],
       ].forEach(([ink, w]) => {
-        out.push([ink, box(x, 0, w + 0.3, 240)]);
+        out.push([ink, box(x, 0, w + 0.3, H)]);
         if (w === 38)
-          for (let y = ink === 'l' ? 22 : -2; y < 250; y += 48) {
+          for (let y = ink === 'l' ? 22 : -2; y < H + 10; y += 48) {
             bloom += ring(x + 19, y, 5, 7.2, 5.2, -0.25);
             heart += dot(x + 19, y, 3.2);
             leaf += `M${x + 19} ${y + 17}l4.5 7l-4.5 7l-4.5 -7z`;
@@ -109,11 +109,11 @@ export const CLOTHS = {
     return [...out, ['a', bloom + leaf], ['g', heart]];
   },
   /* termeh from Yazd, woven with boteh */
-  ir: () => {
+  ir: (W, H) => {
     const boteh = 'M0 25C-17 25 -22 8 -13 -6C-6 -17 3 -18 7 -30C18 -24 12 -12 14 -3C21 11 15 25 0 25Z',
-      out = [['g', box(0, 0, 200, 240)]];
+      out = [['g', box(0, 0, W, H)]];
     let bud = '';
-    rows(50, 62, (x, y, r, c) => {
+    rows(W, H, 50, 62, (x, y, r, c) => {
       const k = r % 2 ? -1 : 1,
         at = (z, dx = 0, dy = 0) => `translate(${x + 25 + dx * k} ${y + 31 + dy}) scale(${z * k} ${z})`,
         p = (((c + r) % 2) + 2) % 2;
@@ -126,7 +126,7 @@ export const CLOTHS = {
     return [...out, ['a', bud]];
   },
   /* kené, the painted and embroidered lines of Shipibo-Conibo cloth */
-  am: () => {
+  am: (W, H) => {
     const T = 80,
       step = (n) => {
         /* a diamond climbed in steps */
@@ -141,8 +141,8 @@ export const CLOTHS = {
         go(1, -1, false);
         return s + 'z';
       },
-      out = [['c', box(0, 0, 200, 240)]];
-    rows(T, T / 2, (x, y, r, c) => {
+      out = [['c', box(0, 0, W, H)]];
+    rows(W, H, T, T / 2, (x, y, r, c) => {
       const at = `translate(${x + 20} ${y + 40})`;
       out.push(['g', step(4), 5, at]);
       out.push([(r + c) % 2 ? 'l' : 'a', step(2), 3, at]);

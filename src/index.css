@@ -522,8 +522,32 @@ button[role='tab']:focus-visible {
   line-height: 1.2;
   font-weight: 800;
 }
-.scene {
+.bolt {
   padding: 0 20px 40px;
+}
+.bolt > div:first-child {
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: var(--edge);
+}
+.swatch > svg,
+.bolt > div:first-child svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bolt h2 {
+  margin: 20px 0 8px;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.bolt h2 span {
+  font-weight: 900;
+}
+.bolt .acts {
+  padding: 16px 0 0;
 }
 /* wheel */
 .disc {

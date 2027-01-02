@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Logo from './Logo.jsx';
-import Fan from './Fan.jsx';
+import Fan, { Cloth } from './Fan.jsx';
 import Ideas from './Ideas.jsx';
-import Scene from './Scene.jsx';
 import SavePanel from './SavePanel.jsx';
 import Footer from './Footer.jsx';
 
@@ -194,11 +193,14 @@ function Palettes({ v, w }) {
           step={14}
           at={at}
           pick={(i) => setTurn({ key, at: i })}
-          blades={cols.map((c) => ({
+          blades={cols.map((c, i) => ({
             key: c.key,
             label: `${c.jp}, ${c.en}, ${c.HEX}`,
             ink: c.fg,
-            bands: [{ h: 236, fill: c.hex }],
+            bands: [
+              { h: 142, fill: c.hex },
+              { h: 91, art: v.weave(i) },
+            ],
             text: (mid) => (
               <>
                 <b style={{ ...jp, fontSize: mid ? fit(c.jpw) : spine(c.jp) }}>{mid ? c.jpw : c.jp}</b>
@@ -236,9 +238,20 @@ function Palettes({ v, w }) {
           </button>
         ))}
       </div>
-      <div className="scene">
-        <Scene s={v.s} sys={v.sys} />
-      </div>
+      <section className="bolt">
+        <div>
+          <Cloth art={v.swatch.art} w={400} h={300} />
+        </div>
+        <h2>
+          {v.swatch.title} <span style={jp}>{v.swatch.word}</span>
+        </h2>
+        <p>{v.swatch.text}</p>
+        <div className="acts">
+          <button className="ink" onClick={v.swatch.shake}>
+            {v.swatch.button}
+          </button>
+        </div>
+      </section>
     </>
   );
 }

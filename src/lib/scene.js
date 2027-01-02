@@ -1,66 +1,35 @@
-import { SCENES, box } from '../data/scenes.js';
+import { SCENES } from '../data/scenes.js';
 import { CLOTHS } from '../data/cloths.js';
 import { lum } from './colour.js';
 
-/* which colour of a palette plays which part in the country's picture */
-export function rolesOf(y, cols) {
-  const order = [...cols].sort((a, b) => lum(b.hex) - lum(a.hex));
-  if (y.id === 'cn') {
-    const r = order.slice(1),
-      sun = r.reduce((a, c) => (c.ch > a.ch ? c : a));
-    return [order[0], sun, ...r.filter((c) => c !== sun)];
-  }
-  if (y.id === 'jp') {
-    const m = order.slice(1, -1),
-      sun = m.reduce((a, c) => (c.ch > a.ch ? c : a)),
-      o = m.filter((c) => c !== sun),
-      gap = (c) => Math.hypot(...[1, 3, 5].map((i) => parseInt(c.hex.slice(i, i + 2), 16) - parseInt(sun.hex.slice(i, i + 2), 16)));
-    if (gap(o[0]) < 110 && gap(o[1]) > gap(o[0])) o.reverse();
-    return [o[0], sun, order[4], o[1], order[0]];
-  }
-  return order;
-}
-
-/* the picture's paths and fills, ready to draw in an 800 by 600 box */
-export function paint(y, roles) {
+/* the picture's paths and fills, ready to draw in an 800 by 600 box. Roles run from light to dark */
+function paint(y, roles) {
   const sc = (y.scene ??= SCENES[y.id]());
-  return {
-    d0: box(0, 0, 800, 600),
-    f0: roles[0].hex,
-    ...Object.fromEntries(
-      sc.d.flatMap((d, i) => {
-        /* draw the ground role first */
-        const k = y.id === 'kr' || y.id === 'cn' || y.id === 'jp' ? i : 4 - i;
-        return [
-          ['d' + (i + 1), sc.d[k]],
-          ['f' + (i + 1), roles[k].hex],
-        ];
-      }),
-    ),
-    seam: sc.seam,
-    seamColor: y.id === 'af' || y.id === 'jp' ? roles[4].hex : roles[0].hex,
-    seamWidth: sc.w,
-    seamDash: sc.dash,
-  };
+  return [
+    /* the ground, the darkest role, goes first */
+    ...[4, 3, 2, 1, 0].map((k) => [roles[k].hex, sc.d[k]]),
+    ...(sc.seam ? [[roles[y.id === 'af' ? 4 : 0].hex, sc.seam, sc.w, undefined, sc.dash]] : []),
+  ];
 }
 
-/* the country's cloth in a palette: marks to draw, and the box they fill */
-export function cloth(y, cols) {
+/* the country's cloth in a palette: marks to draw, and the box they fill. Every turn lets the next colour lead */
+export function cloth(y, cols, turn = 0, W = 200, H = 240) {
   const made = CLOTHS[y.id];
   if (!made) {
-    const s = paint(y, rolesOf(y, cols));
+    const roles = [...cols].sort((a, b) => lum(b.hex) - lum(a.hex));
     return {
       box: [800, 600],
-      marks: [
-        ...[0, 1, 2, 3, 4, 5].map((i) => [s['f' + i], s['d' + i]]),
-        ...(s.seam ? [[s.seamColor, s.seam, s.seamWidth, undefined, s.seamDash]] : []),
-      ],
+      marks: paint(
+        y,
+        roles.map((_, i) => roles[(i + turn) % roles.length]),
+      ),
     };
   }
-  /* the head of the blade already wears the lead colour, so the ground is the darkest of the others */
-  const [lead, ...rest] = cols,
-    [c, b, a, g] = [...rest].sort((p, q) => lum(q.hex) - lum(p.hex));
-  const ink = { l: lead.hex, a: c.hex, b: b.hex, c: a.hex, g: g.hex };
-  if (y.id === 'am') Object.assign(ink, { c: c.hex, a: b.hex, b: a.hex });
-  return { box: [200, 240], marks: (y.cloth ??= made()).map(([k, d, w, at]) => [ink[k], d, w, at]) };
+  /* the ground is the darkest colour that does not lead, so the motif always stands clear of it */
+  const lead = cols[turn % cols.length],
+    [light, mid, deep, dark] = cols.filter((c) => c !== lead).sort((p, q) => lum(q.hex) - lum(p.hex));
+  const ink = { l: lead.hex, a: light.hex, b: mid.hex, c: deep.hex, g: dark.hex };
+  if (y.id === 'am') Object.assign(ink, { c: light.hex, a: mid.hex, b: deep.hex });
+  const kept = (y.cloth ??= {});
+  return { box: [W, H], marks: (kept[W] ??= made(W, H)).map(([k, d, w, at]) => [ink[k], d, w, at]) };
 }

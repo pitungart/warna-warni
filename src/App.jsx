@@ -10,7 +10,7 @@ import Wheel from './components/Wheel.jsx';
 import Footer from './components/Footer.jsx';
 import Phone from './components/Phone.jsx';
 import { SYSTEMS } from './data/systems.js';
-import { cloth, paint, rolesOf } from './lib/scene.js';
+import { cloth } from './lib/scene.js';
 import { HARMONIES, dist } from './lib/colour.js';
 import { HAIR, RING, bars, chip, follow, harmony, nearest } from './lib/palette.js';
 import { copyText, exportPalette } from './lib/export.js';
@@ -100,9 +100,6 @@ export default class App extends Component {
       p = y.by[s.picked];
 
     const t = s.turn % cols.length;
-    const roles = rolesOf(y, cols),
-      turned = roles.map((_, i) => roles[(i + t) % roles.length]);
-
     const base = y.by[s.base],
       hm = HARMONIES.find((h) => h[0] === st.mode),
       wc = harmony(y, base, st.mode, st.neutrals),
@@ -174,11 +171,6 @@ export default class App extends Component {
         heroLine: y.heroLine ?? '1',
         dir: y.id === 'ir' ? 'rtl' : 'ltr',
         heroTrack: y.heroTrack,
-        sceneTitle: y.sceneTitle,
-        sceneWord: y.sceneWord,
-        sceneText: y.sceneText,
-        sceneButton: y.sceneButton,
-        sceneAlt: y.sceneAlt,
         close: y.close,
         foot: y.foot,
       },
@@ -215,6 +207,18 @@ export default class App extends Component {
             pick: () => this.setState({ sys: q.id }),
           };
         }),
+      /* the cloth of this country, led by one colour of the palette */
+      weave: (i) => () => cloth(y, cols, i),
+      swatch: {
+        art: () => cloth(y, cols, t, 400, 300),
+        title: y.sceneTitle,
+        word: y.sceneWord,
+        text: y.sceneText,
+        button: y.sceneButton,
+        alt: y.sceneAlt,
+        caption: t === 0 ? y.cap : `The colours have moved on by ${t} ${t === 1 ? 'step' : 'steps'}.`,
+        shake: set({ turn: s.turn + 1, logo: 'palette' }),
+      },
       hero: { bg: cols[0].hex, fg: cols[0].fg, name: cols[0].jp, en: cols[0].en, rest: cols.slice(1) },
       concepts: y.concepts.map((c) => ({ ...c, old: c.old ?? '', text: depth === 'minimal' ? c.short : c.long })),
       families: [['all', y.all, 'All'], ...y.fam].map(([id, jp, en]) => ({
@@ -277,21 +281,6 @@ export default class App extends Component {
       },
       savePng: send(palKey, 'png', cur.id, cur.jp, cur.en, cols),
       saveSvg: send(palKey, 'svg', cur.id, cur.jp, cur.en, cols),
-      s: {
-        ...paint(y, turned),
-        caption:
-          t === 0
-            ? y.cap
-            : 'The roles have moved on by ' +
-              t +
-              (t === 1 ? ' step.' : ' steps.') +
-              ' ' +
-              turned[0].jp +
-              ' has taken over from ' +
-              roles[0].jp +
-              '.',
-        shake: set({ turn: s.turn + 1, logo: 'palette' }),
-      },
       harmonies: [
         ...HARMONIES.map(([id, jp, en]) => ({
           jp: jp[y.id] ?? '',
@@ -380,7 +369,7 @@ export default class App extends Component {
               shuffle={v.shuffle}
               sys={v.sys}
             />{' '}
-            <Scene s={v.s} sys={v.sys} /> <Wheel harmonies={v.harmonies} sys={v.sys} w={v.w} wheelOut={v.wheelOut} />
+            <Scene swatch={v.swatch} /> <Wheel harmonies={v.harmonies} sys={v.sys} w={v.w} wheelOut={v.wheelOut} />
           </main>
         </div>
         <Footer colours={v.colours} sys={v.sys} />

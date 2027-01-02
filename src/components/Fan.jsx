@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /* a cloth cut to fill w by h */
-const Cloth = ({ art, x, y, w, h }) => {
+export const Cloth = ({ art, x, y, w, h }) => {
   const {
       box: [W, H],
       marks,

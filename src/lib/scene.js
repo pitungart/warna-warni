@@ -1,4 +1,5 @@
 import { SCENES, box } from '../data/scenes.js';
+import { CLOTHS } from '../data/cloths.js';
 import { lum } from './colour.js';
 
 /* which colour of a palette plays which part in the country's picture */
@@ -41,4 +42,25 @@ export function paint(y, roles) {
     seamWidth: sc.w,
     seamDash: sc.dash,
   };
+}
+
+/* the country's cloth in a palette: marks to draw, and the box they fill */
+export function cloth(y, cols) {
+  const made = CLOTHS[y.id];
+  if (!made) {
+    const s = paint(y, rolesOf(y, cols));
+    return {
+      box: [800, 600],
+      marks: [
+        ...[0, 1, 2, 3, 4, 5].map((i) => [s['f' + i], s['d' + i]]),
+        ...(s.seam ? [[s.seamColor, s.seam, s.seamWidth, undefined, s.seamDash]] : []),
+      ],
+    };
+  }
+  /* the head of the blade already wears the lead colour, so the ground is the darkest of the others */
+  const [lead, ...rest] = cols,
+    [c, b, a, g] = [...rest].sort((p, q) => lum(q.hex) - lum(p.hex));
+  const ink = { l: lead.hex, a: c.hex, b: b.hex, c: a.hex, g: g.hex };
+  if (y.id === 'am') Object.assign(ink, { c: c.hex, a: b.hex, b: a.hex });
+  return { box: [200, 240], marks: (y.cloth ??= made()).map(([k, d, w, at]) => [ink[k], d, w, at]) };
 }

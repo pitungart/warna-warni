@@ -10,7 +10,7 @@ import Wheel from './components/Wheel.jsx';
 import Footer from './components/Footer.jsx';
 import Phone from './components/Phone.jsx';
 import { SYSTEMS } from './data/systems.js';
-import { paint, rolesOf } from './lib/scene.js';
+import { cloth, paint, rolesOf } from './lib/scene.js';
 import { HARMONIES, dist } from './lib/colour.js';
 import { HAIR, RING, bars, chip, follow, harmony, nearest } from './lib/palette.js';
 import { copyText, exportPalette } from './lib/export.js';
@@ -211,7 +211,7 @@ export default class App extends Component {
             font: q.font,
             cols,
             sel: q === y,
-            art: () => paint(q, rolesOf(q, cols)),
+            art: () => cloth(q, cols),
             pick: () => this.setState({ sys: q.id }),
           };
         }),

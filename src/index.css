@@ -155,7 +155,6 @@ button[role='tab']:focus-visible {
 }
 .phone .blade {
   position: absolute;
-  transform-origin: 50% 100%;
   transition:
     transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1),
     opacity 0.25s;
@@ -169,17 +168,17 @@ button[role='tab']:focus-visible {
   display: block;
   pointer-events: none;
 }
-.blade svg path {
+.blade > svg > * {
   pointer-events: auto;
 }
-.blade.folded svg path {
+.blade.folded > svg > * {
   pointer-events: none;
 }
 .blade-text {
   position: absolute;
   top: 16px;
-  left: 9px;
-  right: 9px;
+  left: 8px;
+  right: 8px;
   line-height: 1.15;
   word-spacing: normal;
 }
@@ -204,12 +203,12 @@ button[role='tab']:focus-visible {
   font-size: 12.5px;
 }
 .blade-text.mid b {
-  font-size: 30px;
+  font-size: 28px;
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
 .blade-text.mid b.long {
-  font-size: 25px;
+  font-size: 21px;
 }
 .blade-text.mid small {
   font-size: 13px;
@@ -217,24 +216,28 @@ button[role='tab']:focus-visible {
 }
 /* a palette's half-shut blades carry their names along the blade, like book spines */
 .spines .blade-text.mid {
-  left: 20px;
-  right: 20px;
+  left: 8px;
+  right: 8px;
 }
 .spines .blade-text.mid b {
-  font-size: 20px;
   margin-bottom: 4px;
 }
 .spines .blade-text:not(.mid) {
   top: 14px;
-  left: 50%;
-  right: auto;
   writing-mode: vertical-rl;
-  transform: translateX(-50%);
   text-align: left;
   white-space: nowrap;
 }
+.spines .blade-text.left {
+  left: 18px;
+  right: auto;
+}
+.spines .blade-text.right {
+  right: 18px;
+  left: auto;
+}
 .spines .blade-text:not(.mid) b {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
 }
 .rivet {

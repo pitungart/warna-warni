@@ -1,28 +1,30 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const rad = (d) => (d * Math.PI) / 180;
-/* a slice of a ring around the fan's rivet, pointing up, `half` degrees to either side */
-const slice = (r1, r0, half) => {
-  const s = Math.sin(rad(half)),
-    c = Math.cos(rad(half)),
-    p = (r, k) => `${(k * r * s).toFixed(2)} ${(-r * c).toFixed(2)}`;
-  return `M${p(r0, -1)}L${p(r1, -1)}A${r1} ${r1} 0 0 1 ${p(r1, 1)}L${p(r0, 1)}A${r0} ${r0} 0 0 0 ${p(r0, -1)}Z`;
+/* a cloth cut to fill w by h */
+const Cloth = ({ art, x, y, w, h }) => {
+  const {
+      box: [W, H],
+      marks,
+    } = art(),
+    k = Math.max(w / W, h / H);
+  return (
+    <svg x={x} y={y} width={w} height={h} viewBox={`${(W - w / k) / 2} ${(H - h / k) / 2} ${w / k} ${h / k}`}>
+      {marks.map(([ink, d, line, at, dash], i) => (
+        <path
+          key={i}
+          d={d}
+          transform={at}
+          {...(line ? { fill: 'none', stroke: ink, strokeWidth: line, strokeDasharray: dash, strokeLinecap: 'round' } : { fill: ink })}
+        />
+      ))}
+    </svg>
+  );
 };
 
-export const Art = ({ s }) => (
-  <>
-    {[0, 1, 2, 3, 4, 5].map((i) => (
-      <path key={i} d={s['d' + i]} fill={s['f' + i]} />
-    ))}
-    <path d={s.seam} fill="none" stroke={s.seamColor} strokeWidth={s.seamWidth} strokeLinecap="round" strokeDasharray={s.seamDash} />
-  </>
-);
-
-/* A folding fan. The chosen blade opens wide in the middle, two lie half shut on either side, the rest stay folded behind.
-   blades: { key, label, bands: [{ to, fill, art }], text }, widths in degrees, lengths on a 390 wide drawing */
-export default function Fan({ blades, at, pick, open, label, scale, r, wide, slim, step }) {
-  const id = useId(),
-    from = useRef(null),
+/* A fan of sample cards on one rivet. The chosen blade stands taller in the middle, two show on either side, the rest wait behind.
+   blades: { key, label, ink, text, bands: [{ h, fill, art }] }, sizes on a 390 wide drawing, first and step in degrees */
+export default function Fan({ blades, at, pick, open, label, scale, r, wide, slim, first, step }) {
+  const from = useRef(null),
     [drag, setDrag] = useState(0),
     [spread, setSpread] = useState(0),
     n = blades.length,
@@ -48,7 +50,7 @@ export default function Fan({ blades, at, pick, open, label, scale, r, wide, sli
       className="fan"
       role="group"
       aria-label={label}
-      style={{ height: (r + 40) * scale }}
+      style={{ height: (r + 54) * scale }}
       onPointerDown={(e) => {
         from.current = { x: e.clientX };
       }}
@@ -63,15 +65,15 @@ export default function Fan({ blades, at, pick, open, label, scale, r, wide, sli
         setDrag(0);
       }}
     >
-      <div className="fan-pivot" style={{ top: (r + 14) * scale, transform: `scale(${scale})` }}>
+      <div className="fan-pivot" style={{ top: (r + 18) * scale, transform: `scale(${scale})` }}>
         {blades.map((b, i) => {
           const k = near(i),
             far = Math.abs(k),
             mid = k === 0,
-            half = mid ? wide : slim,
-            long = mid ? r + 12 : r,
-            angle = k === 0 ? 0 : Math.sign(k) * (wide + slim - 1 + (Math.min(far, 3) - 1) * step) * spread,
-            w = Math.ceil(2 * long * Math.sin(rad(half))) + 4;
+            w = mid ? wide : slim,
+            long = mid ? r + 14 : r,
+            angle = k === 0 ? 0 : Math.sign(k) * (first + (Math.min(far, 3) - 1) * step) * spread;
+          let y = 4;
           return (
             <button
               key={b.key}
@@ -86,35 +88,23 @@ export default function Fan({ blades, at, pick, open, label, scale, r, wide, sli
               }}
               style={{
                 width: w,
-                height: long,
+                height: long + 26,
                 left: -w / 2,
                 top: -long,
+                transformOrigin: `50% ${long}px`,
                 zIndex: 9 - far,
                 opacity: far > 2 ? 0 : 1,
                 transform: `rotate(${angle + drag}deg)`,
               }}
             >
-              <svg viewBox={`${-w / 2} ${-long} ${w} ${long}`} width={w} height={long} aria-hidden="true">
-                <path d={slice(long, 8, half)} fill="#ffffff" />
+              <svg width={w} height={long + 26} aria-hidden="true">
+                <rect width={w} height={long + 26} rx="7" fill="#ffffff" />
                 {b.bands.map((c, j) => {
-                  const top = j ? b.bands[j - 1].to : 1,
-                    a = long * top - (j ? 1.5 : 3),
-                    z = long * c.to + 1.5,
-                    d = slice(a, z, half - 0.45);
-                  if (!c.art || far > 2) return <path key={j} d={d} fill={c.fill} />;
-                  const size = Math.max((2 * a * Math.sin(rad(half))) / 800, (a - z * Math.cos(rad(half))) / 600) * (c.zoom ?? 1);
-                  return (
-                    <g key={j}>
-                      <clipPath id={id + i + j}>
-                        <path d={d} />
-                      </clipPath>
-                      <g clipPath={`url(#${id + i + j})`}>
-                        <g transform={`translate(${-400 * size} ${-(a + z * Math.cos(rad(half))) / 2 - 300 * size}) scale(${size})`}>
-                          <Art s={c.art()} />
-                        </g>
-                      </g>
-                    </g>
-                  );
+                  const h = c.h + (mid && j === 0 ? 14 : 0),
+                    at = { x: 4, y, width: w - 8, height: h };
+                  y += h + 3;
+                  if (c.art && far < 3) return <Cloth key={j} art={c.art} x={4} y={at.y} w={w - 8} h={h} />;
+                  return <rect key={j} {...at} rx={j ? 1.5 : 4} fill={c.fill} />;
                 })}
               </svg>
               <span className={'blade-text ' + (mid ? 'mid' : k < 0 ? 'left' : 'right')} style={{ color: b.ink }}>

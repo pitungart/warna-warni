@@ -15,6 +15,12 @@ const PARTS = [
 const size = () => [window.innerWidth, window.innerHeight];
 const jp = { fontFamily: 'var(--jp)' };
 
+/* the largest size at which a name's longest word stays whole on the middle card */
+const wide = (w) => [...w].reduce((n, c) => n + (c > '\u2e80' ? 1 : /[mw]/i.test(c) ? 0.95 : 0.64), 0);
+const fit = (name) => Math.max(8, Math.min(20, 84 / Math.max(...name.split(/[\s\u200b]+/).map(wide))));
+/* and along a side card, before the middle one covers it */
+const spine = (name) => Math.max(10, Math.min(15, 122 / wide(name)));
+
 /* The site on a phone: a fan to pick the country, and one part of its colours at a time */
 export default function Phone({ v }) {
   const [part, setPart] = useState('home'),
@@ -66,10 +72,11 @@ function Home({ v, go, w, h }) {
       <Fan
         label="Countries"
         scale={Math.min(w / 390, Math.max(0.78, (h - 262) / 440))}
-        r={400}
-        wide={10}
-        slim={5}
-        step={9}
+        r={384}
+        wide={108}
+        slim={88}
+        first={11.5}
+        step={10}
         at={at}
         pick={(i) => fan[i].pick()}
         open={() => go('library')}
@@ -77,14 +84,7 @@ function Home({ v, go, w, h }) {
           key: q.id,
           label: q.sel ? `${q.name}, open the library` : q.name,
           ink: q.cols[0].fg,
-          bands: [
-            { to: 0.8, fill: q.cols[0].hex },
-            { to: 0.54, art: q.art },
-            { to: 0.44, fill: q.cols[1].hex },
-            { to: 0.34, fill: q.cols[2].hex },
-            { to: 0.24, fill: q.cols[3].hex },
-            { to: 0.1, fill: q.cols[4].hex },
-          ],
+          bands: [{ h: 74, fill: q.cols[0].hex }, { h: 122, art: q.art }, ...q.cols.slice(1).map((c) => ({ h: 34, fill: c.hex }))],
           text: () => (
             <>
               <b lang={q.lang} className={q.word.length > 6 ? 'long' : undefined} style={{ fontFamily: q.font }}>
@@ -187,20 +187,21 @@ function Palettes({ v, w }) {
         <Fan
           label="The five colours of this palette"
           scale={w / 390}
-          r={292}
-          wide={14}
-          slim={6.6}
-          step={11.6}
+          r={286}
+          wide={104}
+          slim={84}
+          first={16.5}
+          step={14}
           at={at}
           pick={(i) => setTurn({ key, at: i })}
           blades={cols.map((c) => ({
             key: c.key,
             label: `${c.jp}, ${c.en}, ${c.HEX}`,
             ink: c.fg,
-            bands: [{ to: 0.12, fill: c.hex }],
+            bands: [{ h: 236, fill: c.hex }],
             text: (mid) => (
               <>
-                <b style={jp}>{mid ? c.jpw : c.jp}</b>
+                <b style={{ ...jp, fontSize: mid ? fit(c.jpw) : spine(c.jp) }}>{mid ? c.jpw : c.jp}</b>
                 {mid && <small>{c.en}</small>}
                 {mid && <small>{c.HEX}</small>}
               </>

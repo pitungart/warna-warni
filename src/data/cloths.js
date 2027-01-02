@@ -1,5 +1,5 @@
 /* The cloth on every country's blade of the phone fan, in a 200 by 240 field.
-   Four countries already have a cloth as their picture (batik, kente, jogakbo, sarape); these are the other five.
+   Three countries already have their cloth as a picture (batik, kente, sarape); these are the other six.
    Each returns marks back to front: [ink, path, stroke width, transform]. Inks: g ground, l lead, a b c the rest. */
 const box = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
 const dot = (x, y, r) => `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
@@ -76,6 +76,37 @@ export const CLOTHS = {
       ['l', big],
       ['c', eye],
     ];
+  },
+  /* saekdong, the striped sleeves of a hanbok, with plum blossom pressed on in gold leaf */
+  kr: () => {
+    const out = [];
+    let x = -19,
+      bloom = '',
+      heart = '',
+      leaf = '';
+    for (let turn = 0; turn < 2; turn++)
+      [
+        ['l', 38],
+        ['a', 5],
+        ['b', 12],
+        ['c', 12],
+        ['a', 5],
+        ['g', 38],
+        ['a', 5],
+        ['c', 12],
+        ['b', 12],
+        ['a', 5],
+      ].forEach(([ink, w]) => {
+        out.push([ink, box(x, 0, w + 0.3, 240)]);
+        if (w === 38)
+          for (let y = ink === 'l' ? 22 : -2; y < 250; y += 48) {
+            bloom += ring(x + 19, y, 5, 7.2, 5.2, -0.25);
+            heart += dot(x + 19, y, 3.2);
+            leaf += `M${x + 19} ${y + 17}l4.5 7l-4.5 7l-4.5 -7z`;
+          }
+        x += w;
+      });
+    return [...out, ['a', bloom + leaf], ['g', heart]];
   },
   /* termeh from Yazd, woven with boteh */
   ir: () => {

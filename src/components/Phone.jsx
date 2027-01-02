@@ -90,7 +90,7 @@ function Home({ v, go, w, h }) {
               <b lang={q.lang} className={q.word.length > 6 ? 'long' : undefined} style={{ fontFamily: q.font }}>
                 {q.word}
               </b>
-              <small>{q.name}</small>
+              <small className={q.name.length > 7 ? 'long' : undefined}>{q.name}</small>
             </>
           ),
         }))}

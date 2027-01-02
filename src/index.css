@@ -38,3 +38,96 @@ button[role='tab']:focus-visible {
   outline-offset: -5px;
   outline-color: currentColor;
 }
+
+.phone-only {
+  display: none;
+}
+/* Phones. The components style themselves inline, so these rules need !important. */
+@media (max-width: 640px) {
+  .site-header {
+    position: static !important;
+  }
+  .tabs {
+    top: 0 !important;
+  }
+  .tabs button {
+    min-height: 62px !important;
+    padding: 6px 10px 12px !important;
+  }
+  /* the chosen colour stays in sight above the swatches, the rest of its story follows them */
+  .library {
+    flex-direction: column;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 16px !important;
+  }
+  .library-grid {
+    flex: none !important;
+  }
+  .detail {
+    display: contents !important;
+  }
+  .detail-head {
+    order: -1;
+    position: sticky;
+    top: 62px;
+    z-index: 5;
+    flex-direction: row !important;
+    align-items: center;
+    margin: 0 -24px;
+    padding: 12px 24px;
+    background: #ffffff;
+    box-shadow: 0 1px 0 rgba(11, 12, 15, 0.12);
+  }
+  .detail-chip {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    aspect-ratio: auto !important;
+  }
+  .detail-text {
+    gap: 2px !important;
+    line-height: 1.35;
+  }
+  .detail-text h3 {
+    margin: 0 !important;
+    font-size: 20px !important;
+  }
+  .detail-text > div {
+    font-size: 15px !important;
+  }
+  .detail-text > p {
+    display: none;
+  }
+  .phone-only {
+    display: block;
+  }
+  .detail-more {
+    margin-top: 16px;
+  }
+  .palette-bars {
+    flex-direction: column;
+    flex-wrap: nowrap !important;
+  }
+  .palette-bars > div {
+    flex: none !important;
+    min-height: 68px !important;
+    padding: 12px 16px !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 16px;
+  }
+  .palette-bars > div > div:first-child {
+    font-size: 18px !important;
+  }
+  .palette-bars > div > div:last-child {
+    flex: none;
+    max-width: 55%;
+    font-size: 15px;
+    text-align: right;
+  }
+  .palette-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px 16px !important;
+  }
+}

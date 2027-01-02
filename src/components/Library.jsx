@@ -24,8 +24,9 @@ export default function Library({ families, kin, p, showNote, swatches, sys }) {
           </button>
         ))}
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '40px', alignItems: 'flex-start' }}>
+      <div className="library" style={{ display: 'flex', flexWrap: 'wrap', gap: '40px', alignItems: 'flex-start' }}>
         <div
+          className="library-grid"
           style={{
             flex: '999 1 560px',
             minWidth: '0',
@@ -70,10 +71,13 @@ export default function Library({ families, kin, p, showNote, swatches, sys }) {
             </button>
           ))}
         </div>
-        <aside style={{ flex: '1 1 320px', position: 'sticky', top: '164px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <aside className="detail" style={{ flex: '1 1 320px', position: 'sticky', top: '164px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div className="detail-head" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div
+            className="detail-chip"
             style={{ aspectRatio: '3 / 2', borderRadius: '10px', background: p.hex, boxShadow: 'inset 0 0 0 1px rgba(11,12,15,0.12)' }}
           />
+          <div className="detail-text" style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: '0' }}>
           <h3
             style={{
               margin: '6px 0 0',
@@ -90,6 +94,10 @@ export default function Library({ families, kin, p, showNote, swatches, sys }) {
           <div style={{ fontWeight: '700', fontSize: '19px' }}>{p.line}</div>
           {showNote && <p style={{ margin: '0' }}>{p.note}</p>}
           <div style={{ fontVariantNumeric: 'tabular-nums', userSelect: 'all', fontWeight: '500' }}>{p.HEX}</div>
+          </div>
+          </div>
+          <div className="detail-more" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {showNote && <p className="phone-only" style={{ margin: '0' }}>{p.note}</p>}
           <div style={{ fontSize: '15px', color: '#5a5e66' }}>{p.origin}</div>
           {p.oldHex && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '6px' }}>
@@ -131,6 +139,7 @@ export default function Library({ families, kin, p, showNote, swatches, sys }) {
                 </span>
               </button>
             ))}
+          </div>
           </div>
         </aside>
       </div>

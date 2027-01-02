@@ -2,6 +2,7 @@ export default function Tabs({ tabRow, tabs }) {
   return (
     <div
       role="tablist"
+      className="tabs"
       ref={tabRow}
       aria-label="Colour system"
       style={{

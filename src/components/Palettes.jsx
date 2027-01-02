@@ -40,6 +40,7 @@ export default function Palettes({ moods, pal, palOut, savePng, saveSvg, shuffle
         <span style={{ fontFamily: 'var(--jp)', fontWeight: '900' }}>{pal.jp}</span> {pal.en}
       </div>
       <div
+        className="palette-bars"
         style={{ display: 'flex', flexWrap: 'wrap', borderRadius: '10px', overflow: 'hidden', boxShadow: '0 0 0 1px rgba(11,12,15,0.12)' }}
       >
         {pal.cols.map((c, i) => (
@@ -76,7 +77,7 @@ export default function Palettes({ moods, pal, palOut, savePng, saveSvg, shuffle
           </div>
         ))}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '24px 20px' }}>
+      <div className="palette-list" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '24px 20px' }}>
         {moods.map((m, i) => (
           <button
             key={i}

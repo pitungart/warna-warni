@@ -17,6 +17,20 @@ const jp = { fontFamily: 'var(--jp)' };
 /* the largest size at which a name's longest word stays whole on the middle card */
 const wide = (w) => [...w].reduce((n, c) => n + (c > '\u2e80' ? 1 : /[mw]/i.test(c) ? 0.95 : 0.64), 0);
 const fit = (name) => Math.max(8, Math.min(20, 84 / Math.max(...name.split(/[\s\u200b]+/).map(wide))));
+/* the same for the small cards, where there is no space to spare: each letter by its own width */
+const LETTERS = [
+  [/[\u2e80-\uffff]/, 1.02],
+  [/[mwMW]/, 1],
+  [/[A-Z]/, 0.8],
+  [/[iljI.,'’]/, 0.36],
+  [/[ftr]/, 0.48],
+];
+const snug = (name, most, room) =>
+  Math.min(
+    most,
+    room /
+      Math.max(...name.split(/[\s\u200b-]+/).map((w) => [...w].reduce((n, c) => n + (LETTERS.find(([k]) => k.test(c))?.[1] ?? 0.66), 0))),
+  );
 /* and along a side card, before the middle one covers it */
 const spine = (name) => Math.max(10, Math.min(15, 122 / wide(name)));
 
@@ -123,7 +137,7 @@ const Chips = ({ items }) => (
   </div>
 );
 
-function Library({ v }) {
+function Library({ v, w }) {
   const { p } = v,
     card = useRef(null),
     [gone, setGone] = useState(false);
@@ -162,7 +176,7 @@ function Library({ v }) {
         {v.swatches.map((c) => (
           <button key={c.key} onClick={c.pick} aria-pressed={c.sel} aria-label={c.label}>
             <i style={{ background: c.hex }} />
-            <b style={jp}>{c.jpw}</b>
+            <b style={{ ...jp, fontSize: snug(c.jpw, 13, (w - 64) / 3 - 14) }}>{c.jpw}</b>
             <small>{c.HEX}</small>
           </button>
         ))}
@@ -256,8 +270,10 @@ function Palettes({ v, w }) {
   );
 }
 
-function Wheel({ v }) {
-  const { w } = v;
+function Wheel({ v, w: screen }) {
+  const { w } = v,
+    n = w.cols.length > 5 ? 4 : w.cols.length,
+    room = (screen - 46) / n - 2;
   /* the dots crowd, so a touch anywhere takes the nearest one */
   const touch = (e) => {
     if (e.target.tagName === 'BUTTON' && e.detail === 0) return;
@@ -296,11 +312,11 @@ function Wheel({ v }) {
         <h2 style={jp}>{w.jp}</h2>
         <p>{w.title}</p>
       </div>
-      <div className="hand" style={{ '--n': w.cols.length }}>
+      <div className="hand" style={{ '--n': n }}>
         {w.cols.map((c) => (
           <div key={c.key}>
             <i style={{ background: c.hex }} />
-            <b style={jp}>{c.jpw}</b>
+            <b style={{ ...jp, fontSize: snug(c.jpw, 12, room) }}>{c.jpw}</b>
             <small>{c.HEX}</small>
           </div>
         ))}

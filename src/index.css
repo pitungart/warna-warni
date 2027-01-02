@@ -587,6 +587,7 @@ button[role='tab']:focus-visible {
   font-size: 22px;
 }
 .hand {
+  row-gap: 10px;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   padding: 6px 26px 10px 20px;
@@ -607,9 +608,7 @@ button[role='tab']:focus-visible {
 }
 .hand b {
   display: block;
-  margin-top: 7px;
-  padding-right: 8px;
-  font-size: 12px;
+  margin: 7px 7px 0 -3px;
   line-height: 1.15;
   font-weight: 800;
   overflow-wrap: anywhere;

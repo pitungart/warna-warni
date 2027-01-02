@@ -103,8 +103,8 @@ export default function Fan({ blades, at, pick, open, label, scale, r, wide, sli
                   const h = c.h + (mid && j === 0 ? 14 : 0),
                     at = { x: 4, y, width: w - 8, height: h };
                   y += h + 3;
-                  if (c.art && far < 3) return <Cloth key={j} art={c.art} x={4} y={at.y} w={w - 8} h={h} />;
-                  return <rect key={j} {...at} rx={j ? 1.5 : 4} fill={c.fill} />;
+                  if (c.art && far < 4) return <Cloth key={j} art={c.art} x={4} y={at.y} w={w - 8} h={h} />;
+                  return <rect key={j} {...at} rx={j ? 1.5 : 4} fill={c.fill ?? '#ffffff'} />;
                 })}
               </svg>
               <span className={'blade-text ' + (mid ? 'mid' : k < 0 ? 'left' : 'right')} style={{ color: b.ink }}>
